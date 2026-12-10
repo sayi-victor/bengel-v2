@@ -73,7 +73,23 @@ return [
     |
     */
 
-    'home' => '/',
+    'home' => '/api',
+
+    /*
+    |--------------------------------------------------------------------------
+    | Redirect Paths
+    |--------------------------------------------------------------------------
+    |
+    | Here you may configure the paths users are redirected to after specific
+    | Fortify operations. The API index is used because this application has
+    | no web routes.
+    |
+    */
+
+    'redirects' => [
+        'logout' => '/api',
+        'email-verification' => '/api',
+    ],
 
     /*
     |--------------------------------------------------------------------------

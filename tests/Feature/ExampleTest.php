@@ -1,7 +1,5 @@
 <?php
 
-test('returns a successful response', function () {
-    $response = $this->get(route('home'));
-
-    $response->assertOk();
-});
+test('web requests return not found', function (string $path) {
+    $this->get($path)->assertNotFound();
+})->with(['/', '/dashboard', '/home']);
