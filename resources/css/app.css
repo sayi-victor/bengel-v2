@@ -1,0 +1,96 @@
+@import 'tailwindcss';
+
+@source '../views/**/*.blade.php';
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+
+/*
+|--------------------------------------------------------------------------
+| Bengel brand theme
+|--------------------------------------------------------------------------
+|
+| White surfaces, green accents and black ink. These tokens are available
+| to every view as Tailwind utilities, for example:
+|
+|   bg-surface  text-ink  bg-brand-500  border-ink  text-brand-700
+|
+| The component classes below give common branded building blocks.
+|
+*/
+
+@theme {
+    --color-brand-50: #effcf4;
+    --color-brand-100: #d8f8e4;
+    --color-brand-200: #b4f0cb;
+    --color-brand-300: #7ce4a7;
+    --color-brand-400: #43d17f;
+    --color-brand-500: #3ebf6f;
+    --color-brand-600: #2fa45c;
+    --color-brand-700: #26854c;
+    --color-brand-800: #21693e;
+    --color-brand-900: #1d5635;
+    --color-brand-950: #0b2f1c;
+
+    --color-ink: #0b0b0b;
+    --color-surface: #ffffff;
+
+    --font-sans:
+        ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI',
+        Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
+}
+
+@layer base {
+    html {
+        @apply bg-surface;
+    }
+
+    body {
+        @apply bg-surface font-sans text-ink antialiased;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+        @apply text-balance font-bold text-ink;
+    }
+
+    p {
+        @apply text-pretty;
+    }
+
+    a {
+        @apply transition-colors;
+    }
+}
+
+@layer components {
+    .brand-card {
+        @apply rounded-2xl border-2 border-ink bg-brand-500 text-ink shadow-xl;
+    }
+
+    .brand-button {
+        @apply inline-flex items-center justify-center rounded-lg bg-ink px-6 py-3 text-base font-semibold text-white transition-colors hover:bg-brand-800 focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-brand-500 focus-visible:outline-none;
+    }
+
+    .brand-link {
+        @apply font-semibold text-brand-700 underline decoration-2 underline-offset-4 hover:text-brand-800;
+    }
+
+    .brand-badge {
+        @apply inline-flex items-center rounded-lg border-2 border-ink bg-brand-500 px-3 py-1 font-semibold text-ink;
+    }
+
+    .error-code {
+        @apply text-7xl leading-none font-black tracking-tighter text-ink sm:text-8xl;
+    }
+
+    .error-title {
+        @apply mt-4 text-2xl font-bold text-ink sm:text-3xl;
+    }
+
+    .error-message {
+        @apply mt-3 text-base text-ink/75 sm:text-lg;
+    }
+}
