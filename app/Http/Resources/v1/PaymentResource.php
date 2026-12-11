@@ -20,8 +20,12 @@ class PaymentResource extends JsonResource
             "pid" => $this->pid,
             "name" => $this->name,
             "amount" => $this->amount,
+            "currency" => $this->currency->code,
             "method" => $this->method,
-            
+            "description" => $this->description,
+            "paid_at" => $this->paid_at,
+            "updated_at" => $this->updated_at,
+            "created_at" => $this->created_at
          ];
     }
 }

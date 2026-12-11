@@ -2,10 +2,12 @@
 
 namespace App\Models;
 
+use App\Services\MoneyService;
 use Database\Factories\PaymentFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 
 /**
@@ -37,4 +39,15 @@ class Payment extends Model
             "paid_at" => "datetime",
         ];
     }
+
+    public function getAmountAttribute(): float 
+    {
+        return MoneyService::fromMinor($this->amount_minor, $this->currency);
+    }
+    
+    public function currency(): BelongsTo 
+    {
+        return $this->belongsTo(Currency::class);
+    }
+    
 }
