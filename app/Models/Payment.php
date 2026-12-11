@@ -19,7 +19,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(["pid", "amount_minor", "method", "currency_id", "description", "legacy_id", "paid_at"])]
+#[Fillable(["pid", "amount_minor", "method", "currency_id", "description", "legacy_id", "reference", "paid_at"])]
 class Payment extends Model
 {
     /** @use HasFactory<PaymentFactory> */

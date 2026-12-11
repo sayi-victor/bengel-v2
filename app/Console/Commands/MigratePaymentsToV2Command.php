@@ -44,6 +44,7 @@ class MigratePaymentsToV2Command extends Command
                         "description" => $payment->description,
                         "currency_id" => $cedes->id,
                         "paid_at" => $payment->dtime ? Carbon::parse($payment->dtime) : null,
+                        "reference" => $payment->receipt_number,
                         "created_at" => now(),
                         "updated_at" => now()
                 ];
