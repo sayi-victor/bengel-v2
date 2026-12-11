@@ -78,6 +78,26 @@
         @apply font-semibold text-brand-700 underline decoration-2 underline-offset-4 hover:text-brand-800;
     }
 
+    .form-label {
+        @apply mb-2 block text-xs font-bold tracking-wider text-ink/60 uppercase;
+    }
+
+    .form-field {
+        @apply w-full rounded-xl border border-ink/15 bg-white px-4 py-3 text-sm text-ink shadow-sm transition outline-none placeholder:text-ink/35 focus:border-brand-500 focus:ring-4 focus:ring-brand-500/20;
+    }
+
+    .btn-primary {
+        @apply inline-flex items-center justify-center rounded-xl bg-brand-500 px-5 py-3 text-sm font-bold text-ink shadow-sm transition-colors hover:bg-brand-400 focus-visible:ring-4 focus-visible:ring-brand-500/30 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60;
+    }
+
+    .btn-ghost {
+        @apply inline-flex items-center justify-center rounded-xl border border-ink/15 bg-white px-5 py-3 text-sm font-semibold text-ink transition-colors hover:bg-ink/5 focus-visible:ring-4 focus-visible:ring-ink/10 focus-visible:outline-none;
+    }
+
+    .alert {
+        @apply rounded-xl border border-ink/15 bg-brand-50 px-4 py-3 text-sm font-semibold text-ink;
+    }
+
     .brand-badge {
         @apply inline-flex items-center rounded-lg border-2 border-ink bg-brand-500 px-3 py-1 font-semibold text-ink;
     }

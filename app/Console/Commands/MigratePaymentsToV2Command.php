@@ -1,0 +1,61 @@
+<?php
+
+namespace App\Console\Commands;
+
+use App\Models\Currency;
+use App\Services\MoneyService;
+use Illuminate\Console\Attributes\Description;
+use Illuminate\Console\Attributes\Signature;
+use Illuminate\Console\Command;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+
+#[Signature("app:migrate-payments-to-v2")]
+#[Description("Migrates payments from legacy payments to payments version 2")]
+class MigratePaymentsToV2Command extends Command
+{
+    /**
+    * Execute the console command.
+    */
+    public function handle()
+    {
+        $cedes = Currency::where("code", "GHS")->first();
+
+        if (! $cedes) {
+            $this->error("Defined currency does not exist");
+            
+            return self::FAILURE;
+        }
+
+        DB::connection("legacy")
+            ->table("payments")
+            ->orderBy("id")
+            ->chunkById(500, function ($payments) use ($cedes) {
+                $records = [];
+
+                foreach ($payments as $payment) {
+                    $total = (float) $payment->amount1 + (float) $payment->amount2;
+
+                    $records[] = [
+                        "legacy_id" => $payment->id,
+                        "pid" => $payment->pid,
+                        "amount_minor" => MoneyService::toMinor($total, $cedes),
+                        "method" => $payment->method,
+                        "description" => $payment->description,
+                        "currency_id" => $cedes->id,
+                        "paid_at" => $payment->dtime ? Carbon::parse($payment->dtime) : null,
+                        "created_at" => now(),
+                        "updated_at" => now()
+                ];
+            }
+
+            if ($records) {
+                DB::table("payments")->insertOrIgnore($records);
+            }
+        });
+
+        $this->info("Payments copied successfully.");
+
+        return self::SUCCESS;
+    }
+}

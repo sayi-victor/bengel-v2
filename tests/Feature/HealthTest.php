@@ -5,7 +5,7 @@ it('reports a healthy v1 api', function (): void {
         ->assertOk()
         ->assertExactJson([
             'status' => 'ok',
-            'message' => 'API is healthy',
-            'version' => 'v1',
+            'message' => 'API is up and running',
+            'version' => '1',
         ]);
 });
