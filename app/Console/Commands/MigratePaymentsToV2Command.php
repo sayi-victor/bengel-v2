@@ -29,9 +29,11 @@ class MigratePaymentsToV2Command extends Command
 
         DB::connection("legacy")
             ->table("payments")
+            ->whereNull("migrated_at")
             ->orderBy("id")
             ->chunkById(500, function ($payments) use ($cedes) {
                 $records = [];
+                $legacyIds = [];
 
                 foreach ($payments as $payment) {
                     $total = (float) $payment->amount1 + (float) $payment->amount2;
@@ -48,10 +50,20 @@ class MigratePaymentsToV2Command extends Command
                         "created_at" => now(),
                         "updated_at" => now()
                 ];
+
+                $legacyIds[] = $payment->id;
             }
 
             if ($records) {
                 DB::table("payments")->insertOrIgnore($records);
+
+                 // Mark legacy records as migrated
+                DB::connection("legacy")
+                    ->table("payments")
+                    ->whereIn("id", $legacyIds)
+                    ->update([
+                        "migrated_at" => now(),
+                    ]);
             }
         });
 
