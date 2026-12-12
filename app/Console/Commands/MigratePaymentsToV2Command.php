@@ -23,15 +23,16 @@ class MigratePaymentsToV2Command extends Command
 
         if (! $cedes) {
             $this->error("Defined currency does not exist");
-            
             return self::FAILURE;
         }
+
+        $migrated = 0;
+        $failed = [];
 
         DB::connection("legacy")
             ->table("payments")
             ->whereNull("migrated_at")
-            ->orderBy("id")
-            ->chunkById(500, function ($payments) use ($cedes) {
+            ->chunkById(500, function ($payments) use ($cedes, &$migrated, &$failed) {
                 $records = [];
                 $legacyIds = [];
 
@@ -39,35 +40,44 @@ class MigratePaymentsToV2Command extends Command
                     $total = (float) $payment->amount1 + (float) $payment->amount2;
 
                     $records[] = [
-                        "legacy_id" => $payment->id,
-                        "pid" => $payment->pid,
+                        "legacy_id"    => $payment->id,
+                        "pid"          => $payment->pid,
                         "amount_minor" => MoneyService::toMinor($total, $cedes),
-                        "method" => $payment->method,
-                        "description" => $payment->description,
-                        "currency_id" => $cedes->id,
-                        "paid_at" => $payment->dtime ? Carbon::parse($payment->dtime) : null,
-                        "reference" => $payment->receipt_number,
-                        "created_at" => now(),
-                        "updated_at" => now()
-                ];
+                        "method"       => $payment->method,
+                        "description"  => $payment->description,
+                        "currency_id"  => $cedes->id,
+                        "paid_at"      => $payment->dtime ? Carbon::parse($payment->dtime) : null,
+                        "reference"    => $payment->receipt_number,
+                        "created_at"   => now(),
+                        "updated_at"   => now(),
+                    ];
+                    $legacyIds[] = $payment->id;
+                }
 
-                $legacyIds[] = $payment->id;
-            }
-
-            if ($records) {
                 DB::table("payments")->insertOrIgnore($records);
 
-                 // Mark legacy records as migrated
-                DB::connection("legacy")
-                    ->table("payments")
-                    ->whereIn("id", $legacyIds)
-                    ->update([
-                        "migrated_at" => now(),
-                    ]);
-            }
-        });
+                // Only trust rows that are really in v2
+                $landed = DB::table("payments")
+                    ->whereIn("legacy_id", $legacyIds)
+                    ->pluck("legacy_id")
+                    ->all();
 
-        $this->info("Payments copied successfully.");
+                if ($landed) {
+                    DB::connection("legacy")->table("payments")
+                        ->whereIn("id", $landed)
+                        ->update(["migrated_at" => now()]);
+                }
+
+                $migrated += count($landed);
+                $failed = array_merge($failed, array_diff($legacyIds, $landed));
+            });
+
+            $this->info("Migrated: {$migrated}");
+
+        if ($failed) {
+            $this->warn("Not migrated: " . count($failed) . " (first IDs: " . implode(",", array_slice($failed, 0, 20)) . ")");
+            return self::FAILURE;
+        }
 
         return self::SUCCESS;
     }
